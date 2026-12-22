@@ -1,0 +1,25 @@
+# last changes
+p='pasta.py'
+s=open(p).read().replace('x=-162.6+86*f;y=-275+2220*f*f','x=-133+100*f;y=-288+2110*f*f').replace('drop(-134+tt*190*sin(i*2+1),-105-tt*(527-i*63)','drop(-105+tt*190*sin(i*2+1),-133-tt*(527-i*63)').replace('if a.t<1.0:', 'if a.t<1.48:').replace('-146,-47,-107,-56,-51,-51,10,-46','-146,-54,-107,-67,-51,-68,10,-51').replace("  img(plated(),-400,-226,1/4)\n  back()", "  img(plated(),-400,-226,1/4,alpha=1-s(a.t,.83,1.23))\n  back()").replace('alpha=(sin(phase*pi)**2)*.105','alpha=(sin(phase*pi)**2)*(.104-.057*s(t,2.74,3.42))')
+open(p,'w').write(s)
+p='portrait.py';s=open(p).read().replace("f('f4863c',85,467,135,446,153,526,110,582,75,536)","f(linear(77,463,117,578,'ec773f','bb4931'),85,467,135,446,153,526,110,588,75-6*q,557)").replace("117-36*q,579,143-37*q,616","117-40*q,579,143-48*q,616")
+s=s.replace("140-20*q,660,122-46*q,605","140-17*q,659,122-43*q,609").replace("68,424,71,450,81,494","68,424,71,450,78,480")
+s=s.replace("x+64-82*a.turn,y-20*a.nod-14*a.turn","x+64-89*a.turn,y-20*a.nod-10*a.turn")
+s=s.replace('glint(486,468,12+a.spark*45,1.3,-13)','glint(486,468,10+a.spark*41,1.26,-13+21*a.spark)')
+s=s.replace("f('fff5b0',180,413-h","f('fff5b0',180,413-h")
+open(p,'w').write(s)
+p='wardrobe.py';s=open(p).read().replace("-859,158,-580,107,-544,108","-859,158,-580,107,-526,101").replace("-683,205,'Q',-637,130,-534,111","-683,205,'Q',-637,130,-534,111")
+s=s.replace("co='dfba7852'","co='dfba7852'")
+open(p,'w').write(s)
+p='terrace.py';s=open(p).read().replace("glint(-116,-414,22)","glint(-116,-414,15)").replace("go(644,0)","go(679,0)")
+s=s.replace(" # cables and bulbs",""" # Small changes of light down in the piazza
+ for i in range(26):
+  X=997*sin(29*i+.39);Y=-201-177*(.5+.5*sin(i*7))
+  d=.5+.5*cos(a.t*1.4+X*.03)
+  e(rad(X,Y,18,rgba('ffd184',.32*d),'ff985400'),X,Y,18,mode=sk.BlendMode.kPlus)
+ # cables and bulbs""")
+s=s.replace("lamp(X,Y+31,14,'ffd078',.52)","""lamp(X,Y+31,14,'ffd078',.51+.052*cos(a.t*2.+X))
+   e(rad(X,Y+31,97,'ffb84a24','ffb65700'),X,Y+31,97,mode=sk.BlendMode.kPlus)""")
+s=s.replace("go(-527,-14,.98)","go(-536,-14,.98)").replace("if a.shot==0:\n  img", "if a.shot==0:\n  img")
+s=s.replace("e('ff9c673c',X,Y,19+6*cos(i))","e('ff9c673c',X,Y,19+6*cos(i))")
+open(p,'w').write(s)

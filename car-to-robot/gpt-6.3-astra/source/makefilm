@@ -1,0 +1,8 @@
+#!/bin/zsh
+set -e
+mkdir -p test render out
+python3 src/terrain.py
+python3 src/weather.py
+python3 src/foley.py
+./negative 0-63 64-123 124-191 192-263
+./assemble master release

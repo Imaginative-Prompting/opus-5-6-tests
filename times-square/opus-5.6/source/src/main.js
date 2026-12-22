@@ -1,0 +1,72 @@
+import { STREETS } from '../gen/roads.mjs';
+import { initGL, gl, timer } from './gl.js';
+import { bytes, json, loadScript, image, has } from './assets.js';
+import { Renderer } from './render.js';
+import { loadWorld } from './world.js';
+import { daylight } from './daylight.js';
+import { DEG, clamp, damp } from './math.js';
+import { Signs } from './signs.js';
+import { Lightmap } from './light.js';
+import { Instances } from './instances.js';
+import { makeFleet } from './fleet.js';
+import { Blobs } from './blobs.js';
+import { Traffic, Signals } from './traffic.js';
+import { Ground } from './ground.js';
+import { Player } from './player.js';
+import { UI } from './ui.js';
+import { extras } from './extras.js';
+import { Weather, TIMES } from './weather.js';
+import { Sound } from './audio.js';
+import { Crowd } from './crowd.js';
+const Q = new URLSearchParams(location.search), num = (k, d) => (Q.has(k) ? +Q.get(k) : d);
+async function start() {
+  const canvas = document.getElementById('c'), G = { keys: {}, state: 'load', shake: 0 }; window.__ts = G; initGL(canvas); const ui = (G.ui = new UI(G)); let got = 0; const files = window.TSQF; await Promise.all(files.map((f) => loadScript(`data/${f}.js`).then(() => ui.progress((++got / files.length) * 0.45))));
+  const tick = (k) => { ui.progress(k); return new Promise((r) => setTimeout(r, 0)); }; const R = (G.R = new Renderer(canvas)), meta = await json('meta'); await tick(0.5); const wb = await bytes('world'); R.world = loadWorld(meta, wb); await tick(0.56);
+  const I = (G.I = new Instances(meta.models, wb)); I.fixed(meta.street.inst); const art = await json('artmap'); R.signs = new Signs(meta, art, await Promise.all(Array.from({ length: art.pages }, (_, i) => image('art' + i)))); G.signs = R.signs; await tick(0.68);
+  if (has('lm0')) { const n = Math.ceil((meta.groups.length + 3) / 4), im = await Promise.all([...Array.from({ length: n }, (_, i) => image('lm' + i)), image('pv')]); R.lightmap = new Lightmap(R, meta, im.slice(0, n), im[n]); } await tick(0.76);
+  const F = (G.F = makeFleet(meta, wb, await Promise.all(Array.from({ length: meta.cars.n }, (_, i) => image('car' + i))))); await tick(0.82); const ground = (G.ground = new Ground(meta.street)), sig = (G.sig = new Signals(meta.street.sigs)); I.bits = sig.bits; const tr = (G.traffic = new Traffic(meta, sig)); for (const k of tr.kinds) F.moving(k, tr.rows[k].d, 0); await tick(0.86);
+  const pj = has('people') ? await json('peoplemap') : null, cr = (G.crowd = pj ? new Crowd(G, meta, wb, pj, await bytes('people'), await image('face', 'image/png')) : null); await tick(0.94); const B = (G.blobs = new Blobs()); R.items.push(I, F); if (cr) R.items.push(cr); R.items.push(B); const cam = (G.cam = { pos: [0, 2, 0], r: [1, 0, 0], u: [0, 1, 0], b: [0, 0, 1], fov: 62 * DEG, yaw: 0, pitch: 0 });
+  const o = (G.o = { time: 0, wet: 0.9, rain: 0, snow: 0, wind: 0.3, dt: 0.016 }), W = (G.weather = new Weather(G, Q.get('w') || 'after')); G.hour = num('tod', 21.1); G.rate = Q.has('tod') || Q.has('still') ? 0 : 1 / 480; for (const k of ['wet', 'rain', 'snow']) if (Q.has(k)) { W.force ||= {}; W.force[k] = num(k); }
+  G.aim = (c, x, y, z, yaw, pit, roll, fov) => { const cp = Math.cos(pit), f = [Math.sin(yaw) * cp, Math.sin(pit), -Math.cos(yaw) * cp], r0 = [Math.cos(yaw), 0, Math.sin(yaw)], u0 = [r0[1] * f[2] - r0[2] * f[1], r0[2] * f[0] - r0[0] * f[2], r0[0] * f[1] - r0[1] * f[0]], a = Math.cos(roll), b = Math.sin(roll); c.pos[0] = x; c.pos[1] = y; c.pos[2] = z; for (let i = 0; i < 3; i++) { c.r[i] = r0[i] * a + u0[i] * b; c.u[i] = u0[i] * a - r0[i] * b; c.b[i] = -f[i]; } c.yaw = yaw; c.pitch = pit; c.fov = fov * DEG; };
+  const obb = (c) => ({ x: c.x, z: c.z, hx: c.W / 2, hz: c.L / 2, c: Math.cos(c.yaw), s: Math.sin(c.yaw), car: c }); G.boxes = (x, z, r, not) => { const L = []; const add = (c) => { if (c !== not && Math.abs(c.x - x) < r + c.L / 2 && Math.abs(c.z - z) < r + c.L / 2) L.push(obb(c)); }; for (const c of tr.cars) add(c); for (const c of tr.loose || []) add(c); if (tr.player) add(tr.player); for (const q of tr.left) if (Math.abs(q[0] - x) < r + 5 && Math.abs(q[1] - z) < r + 5) L.push({ x: q[0], z: q[1], hx: q[4], hz: q[3], c: Math.cos(q[2]), s: Math.sin(q[2]), parked: q }); return L; };
+  const STEPS = meta.steps; G.height = (x, z) => { let h = ground.at(x, z) ? 0.15 : 0; if (z > -149 && z < -129 && x > -28 && x < -11) { const t = (-130.15 - z) / 17.2, l = -22.6 + (-26.7 + 22.6) * t, r = -12.0 + (-12.2 + 12.0) * t; if (t > 0 && t < 1 && x > l && x < r) h = 0.15 + Math.min(27, Math.floor(t * 27) + 1) * 0.176; } return h; };
+  G.player = new Player(G); G.audio = new Sound(G); G.canvas = canvas; ui.build(); G.drumAt = [15.4, 17.2, 2.6]; G.meta = meta; extras(G); const P = G.player;
+  const size = () => { const w = innerWidth, h = innerHeight, d = Math.min(window.devicePixelRatio || 1, Math.sqrt(R.maxPixels / (w * h))); canvas.width = Math.round(w * d); canvas.height = Math.round(h * d); }; size(); addEventListener('resize', size);
+  const K = G.keys; addEventListener('keydown', (e) => { if (e.repeat || e.metaKey || e.ctrlKey) return; K[e.code] = 1; G.act(e.code); if (['Space', 'ArrowUp', 'ArrowDown', 'Tab', 'Slash', 'Quote'].includes(e.code)) e.preventDefault(); }); addEventListener('keyup', (e) => { K[e.code] = 0; }); addEventListener('blur', () => { for (const k in K) K[k] = 0; });
+  // the mouse turns the view; where the browser will not hand over the pointer, plain mouse movement does it, and resting at the edge keeps turning
+  let skip = 0, free = false, lx = null, ly = null; const locked = () => document.pointerLockElement === canvas; G.edge = 0;
+  const lock = () => { const no = () => { if (!locked()) free = true; }; try { if (!canvas.requestPointerLock) return no(); const p = canvas.requestPointerLock(); p?.catch?.(no); } catch { no(); } setTimeout(no, 700); }; G.lock = lock; document.addEventListener('pointerlockerror', () => { free = true; });
+  addEventListener('mousemove', (e) => { const dx = lx === null ? 0 : e.clientX - lx, dy = ly === null ? 0 : e.clientY - ly; lx = e.clientX; ly = e.clientY; if (G.state !== 'play' || ui.mapOn) { G.edge = 0; return; } if (locked()) { G.edge = 0; if (skip > 0) { skip--; return; } if (Math.abs(e.movementX) < 400 && Math.abs(e.movementY) < 400) P.mouse(e.movementX, e.movementY); } else if (free || e.buttons) { if (Math.abs(dx) < 260 && Math.abs(dy) < 260) P.mouse(dx * 1.25, dy * 1.25); const u = lx / innerWidth; G.edge = u < 0.06 ? (u - 0.06) / 0.06 : u > 0.94 ? (u - 0.94) / 0.06 : 0; } });
+  document.addEventListener('mouseleave', () => { G.edge = 0; lx = ly = null; }); document.addEventListener('pointerlockchange', () => { skip = 2; if (locked()) { free = false; G.edge = 0; } }); canvas.addEventListener('mousedown', () => { if (G.state === 'play' && document.pointerLockElement !== canvas) lock(); });
+  G.enter = () => { if (G.state !== 'title') return; G.state = 'play'; if (G.shotAt) G.crowd?.reset(); ui.play(); G.audio.start(); lock(); };
+  G.goto = (s) => { if (P.car) { const c = P.car; c.v = 0; P.leave(); } P.x = s[1]; P.z = s[2]; P.yaw = s[3] * DEG; P.pitch = (s[4] || 4) * DEG; P.vx = P.vz = 0; P.sit = 0; P.y = G.height(P.x, P.z); const p = [P.x, P.z]; ground.push(p, 0.35, G.boxes(P.x, P.z, 6)); P.x = p[0]; P.z = p[1]; G.crowd?.reset(); };
+  G.target = null; G.act = (k) => {
+    if (G.state === 'title') { if (['Enter', 'Space', 'KeyW', 'KeyE'].includes(k)) G.enter(); return; } if (k === 'KeyM') { ui.map(); return; } if (ui.mapOn) { if (k === 'Escape') ui.map(); return; } if (k === 'KeyH') ui.keys(); if (k === 'KeyT') { W.nextTime(); } if (k === 'KeyG') W.next(); if (k === 'KeyN') G.audio.mute(); if (k === 'KeyV' && P.car) { P.view = 1 - P.view; P.cam = null; } if (k === 'KeyP') G.photo?.(); if (k === 'KeyB') G.ball?.(); if (k === 'KeyL') G.midnight?.();
+    if (/^Digit[1-9]$/.test(k)) { const s = ui.spots[+k[5] - 1]; if (s) { G.goto(s); ui.toast(s[0], s[5] || ''); } }
+    if (k === 'KeyE') { if (P.car) { if (!P.leave()) ui.toast('', 'Slow down first'); return; } if (P.sit) { P.sit = 0; return; } const t = G.target; if (!t) return; if (t.car) { const c = t.car; if (c.off !== undefined && tr.loose?.includes(c)) tr.loose.splice(tr.loose.indexOf(c), 1); else tr.take(c); P.enter(c); G.audio.door(); ui.toast('', 'W A S D to drive. Space for the handbrake, F for the horn, V to change the view.'); } else if (t.parked) { const c = tr.unpark(t.parked); if (c) { P.enter(c); G.audio.door(); ui.toast('', 'W A S D to drive. Space for the handbrake, F for the horn, V to change the view.'); } } else if (t.fn) t.fn(); } };
+  const seek = () => { if (P.car) { G.target = null; ui.act(Math.abs(P.car.v) < 2.5 ? ['E', 'Get out'] : null); return; } if (P.sit) { ui.act(['E', 'Stand up']); return; } let b = null, bd = 1e9, name = ''; const [dx, dz] = P.dir(); for (const q of G.boxes(P.x, P.z, 4)) { const lx = P.x - q.x, lz = P.z - q.z, a = Math.max(0, Math.abs(lx * q.c - lz * q.s) - q.hx), e = Math.max(0, Math.abs(lx * q.s + lz * q.c) - q.hz), d = Math.hypot(a, e); const f = (-lx * dx - lz * dz) / (Math.hypot(lx, lz) || 1); if (d < 1.6 && f > 0.25 && d < bd) { bd = d; b = q; } } for (const t of G.things || []) { const d = Math.hypot(t.x - P.x, t.z - P.z); if (d < t.r && ((t.x - P.x) * dx + (t.z - P.z) * dz > -0.2 || d < 0.6) && d < bd + 0.4) { bd = d; b = t; } } G.target = b; if (!b) return ui.act(null); ui.act(['E', b.fn ? b.label : ({ taxi: 'Take the wheel of this cab', bus: 'Drive the bus', decker: 'Drive the tour bus', police: 'Borrow the patrol car', ambulance: 'Drive the ambulance' })[(b.car ? b.car.k : tr.kindOf(b.parked) || '').replace(/\d$/, '')] || 'Get in and drive']); };
+  // title: slow shots of the square
+  const SHOTS = [[[-9.5, 1.7, -58, 177, 9, 60], [-9.2, 1.75, -40, 178, 11, 58]], [[13, 2.2, 88, -14, 13, 58], [9.5, 2.6, 78, -9, 14, 56]], [[-19, 7.5, -136, 172, 1, 60], [-15.5, 7.2, -132, 176, 3, 58]], [[-15.4, 1.7, -96, -17, 11, 62], [-13.6, 1.8, -107, -14, 12, 60]], [[24, 24, 62, -22, -8, 54], [16, 27, 54, -17, -9, 54]]]; let shot = 0, sh = 0; const fixed = Q.has('cam') ? Q.get('cam').split(',').map(Number) : null; if (fixed) { G.fixed = fixed; ui.hide(); G.state = 'view'; }
+  G.lag = 0; let last = performance.now(), n = 0, acc = 0, frames = [], hud = 0; const lockQ = Q.has('q'); if (lockQ) R.scale = num('q', 1); timer.on = true; Object.defineProperty(G, 'frames', { get: () => n });
+  const step = (now) => { const j0 = performance.now(); frame(now); const j = performance.now() - j0; G.js = G.js === undefined ? j : G.js * 0.97 + j * 0.03; };
+  // held at a red light with the gas down: that light comes round quickly, so nobody waits out a whole cycle at the wheel
+  let held = 0; const hurry = (dt) => { const c = P.car; if (!c || !(K.KeyW || K.ArrowUp) || Math.abs(c.v) > 1.5) { held = 0; return 1; } if ((held += dt) < 1.1) return 1; const av = Math.abs(c.hz2) > 0.7; let st = null, bd = 140; for (const q of STREETS) { const d = av ? (q.zc - c.z) * Math.sign(c.hz2) + 4 : Math.abs(q.zc - c.z); if (d > 0 && d < bd) { bd = d; st = q.n; } } return st && sig.car(av ? 'A' : 'S', st) !== 2 ? 14 : 1; };
+  const frame = (now) => {
+    const raw = now - last; last = now; const dt = Math.min(0.05, raw / 1000); requestAnimationFrame(step); if (G.pause) return; n++; o.dt = dt; o.time += dt; G.hour = (G.hour + dt * G.rate + 24) % 24; W.update(dt); const env = daylight(G.hour, W.sky);
+    if (G.state === 'play') { if (!ui.mapOn) { P.car ? P.drive(dt, K) : P.walk(dt, K); } if (G.edge) P.mouse(Math.sign(G.edge) * G.edge * G.edge * 900 * dt, 0); P.camera(dt, cam); if ((hud -= dt) < 0) { hud = 0.12; seek(); ui.update(); } }
+    else if (G.state === 'title' || G.state === 'load') { sh += dt / 11; if (sh > 1) { sh = 0; shot = (shot + 1) % SHOTS.length; const [a, b] = SHOTS[shot]; G.shotAt = { x: (a[0] + b[0]) / 2, z: (a[2] + b[2]) / 2 }; cr?.reset(); } const [a, b] = SHOTS[shot], k = sh * sh * (3 - 2 * sh) * 0.5 + sh * 0.5, q = a.map((v, i) => v + (b[i] - v) * k); G.aim(cam, q[0], q[1], q[2], q[3] * DEG, q[4] * DEG, 0, q[5]); R.post.fade = clamp(Math.min(sh, 1 - sh) * 22, 0, 1); }
+    else if (G.fixed) { const f = G.fixed; G.aim(cam, f[0], f[1], f[2], (f[3] || 0) * DEG, (f[4] || 0) * DEG, 0, f[5] || 62); }
+    if (G.state === 'play') R.post.fade = 1 - (G.black || 0); sig.update(dt * hurry(dt)); const HZ = tr.hazards; HZ.length = 0; if (G.state === 'play' && !P.car && !ground.at(P.x, P.z)) HZ.push(P.x, P.z, 0.3); cr?.update(dt, cam); tr.update(dt); const night = env.night > 0.25 || o.rain > 0.2; tr.write(night); for (const k of tr.kinds) F.moving(k, tr.rows[k].d, tr.rows[k].n); B.start(); tr.blobs(B, night, cam.pos); cr?.blobs(B, cam.pos); G.extra?.(dt, env, B); B.up(); G.audio.update(dt, cam);
+    R.signs.update(dt, o); R.resize(canvas.width, canvas.height); R.render(cam, env, o); G.after?.();
+    // keep the frame rate: drop resolution a little before frames are missed, take it back when there is room
+    if (!lockQ && n > 30) { // keep it smooth: first a slightly smaller picture, then lighter settings, then smaller again
+      frames.push(raw); if (frames.length >= 24) { const g = timer.report(), s = Object.values(g).reduce((a, b) => a + b, 0), m = [...frames].sort((a, b) => a - b)[12]; frames.length = 0; const slow = s > 13.2 || (!s && m > 19) || (m > 24 && s > 11), least = R.low ? 0.6 : 0.8, was = R.scale; if (G.hold > 0) G.hold--;
+        // a smaller picture that is no quicker to draw means the wait is elsewhere (another program, the processor): give the sharpness back and leave it
+        if (G.s0 && R.scale <= G.c0 * 0.83) { if (s > G.s0 * 0.88) { R.scale = G.c0; G.hold = 60; } G.s0 = 0; }
+        else if (slow && !(G.hold > 0)) { G.lag++; if (R.scale > least) { if (!G.s0) { G.s0 = s; G.c0 = R.scale; } R.scale = Math.max(least, R.scale * clamp(Math.sqrt(12 / Math.max(s, m * 0.6, 12.5)), 0.82, 0.96)); } else if (!R.low && G.lag > 3) R.setLow(1); }
+        else if (!slow) { G.lag = 0; if (s > 0 && s < 9.6 && (m < 19 || s < 7.5) && R.scale < 1) R.scale = Math.min(1, R.scale * 1.04); }
+        if (R.scale !== was) timer.res = {}; } }
+  };
+  await tick(1); G.state = fixed ? 'view' : 'title'; ui.ready(); G.gl = gl; G.timer = timer; G.meta = meta; G.go = (p) => { G.state = 'play'; ui.play(); if (p) G.goto(p); }; requestAnimationFrame(step); if (Q.has('play')) G.go(Q.get('play') ? ['', ...Q.get('play').split(',').map(Number)] : null);
+}
+start().catch((e) => { console.error(e); document.getElementById('msg').textContent = e.message; });

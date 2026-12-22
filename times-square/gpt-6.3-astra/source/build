@@ -1,0 +1,4 @@
+#!/bin/sh
+set -e
+./node_modules/.bin/esbuild main.js --bundle --target=es2021 --minify --outfile=next.js
+mv next.js square.js

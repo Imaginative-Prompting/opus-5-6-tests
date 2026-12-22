@@ -1,0 +1,6 @@
+#!/bin/zsh
+mkdir -p "$1"
+kit/render --est ${EST:-1} --label "Redline $1" -- -P src/studio.py -- "$@" > "$1/log" 2>&1
+status_code=$?
+tail -15 "$1/log"
+exit $status_code

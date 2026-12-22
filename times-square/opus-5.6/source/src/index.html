@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Times Square</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#050507;overflow:hidden;color:#fff;font:500 15px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;user-select:none}
+canvas#c{position:fixed;inset:0;width:100vw;height:100vh;display:block;outline:none}
+.plate{display:inline-block;background:#12603c;color:#fff;border-radius:4px;box-shadow:inset 0 0 0 2px #e9f2ec,0 2px 14px #0008;font-weight:700;letter-spacing:.01em;padding:7px 13px 6px;white-space:nowrap}
+#hud{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .6s}#hud.on{opacity:1}
+#where{position:absolute;left:28px;top:26px;display:flex;gap:6px;align-items:flex-start;flex-direction:column;font-size:19px}
+#where small{font-weight:500;font-size:13.5px;color:#fffd;text-shadow:0 1px 6px #000;padding-left:2px}
+#clock{position:absolute;right:30px;top:24px;text-align:right;text-shadow:0 1px 10px #000b;font-size:30px;font-weight:300;letter-spacing:-.01em}#clock small{display:block;font-size:13.5px;font-weight:500;color:#fffc;letter-spacing:0}
+#keys{position:absolute;left:28px;bottom:26px;display:grid;grid-template-columns:auto auto;gap:5px 14px;font-size:13.5px;color:#fffe;text-shadow:0 1px 6px #000;background:#0a0a0e99;padding:14px 18px 13px;border-radius:10px;transition:opacity .5s}
+#keys b,.k{font-weight:600;font-size:12px;background:#ffffff26;border-radius:4px;padding:1px 7px;justify-self:start;white-space:nowrap}
+#act{position:absolute;left:50%;bottom:15vh;transform:translateX(-50%);background:#0a0a0ecc;border-radius:9px;padding:9px 17px 9px 11px;font-size:16px;opacity:0;transition:opacity .2s;white-space:nowrap}#act.on{opacity:1}#act .k{font-size:14px;padding:2px 9px;margin-right:9px;background:#fff;color:#111}
+#speed{position:absolute;right:34px;bottom:28px;font-size:54px;font-weight:300;line-height:1;text-shadow:0 1px 12px #000b;text-align:right;opacity:0}#speed small{font-size:15px;font-weight:500;margin-left:6px}#speed.on{opacity:1}
+#toast{position:absolute;left:50%;top:15vh;transform:translate(-50%,-6px);text-align:center;opacity:0;transition:opacity .5s,transform .5s;text-shadow:0 1px 14px #000d;max-width:60vw;font-size:17px}#toast.on{opacity:1;transform:translate(-50%,0)}#toast h3{margin:0 0 3px;font-size:27px;font-weight:700;letter-spacing:-.01em}
+#dot{position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px;border-radius:50%;background:#fffb;box-shadow:0 0 3px #0008}
+#title{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:0 0 0 6.2vw;background:linear-gradient(90deg,#040408e8 0%,#040408a0 34%,#04040800 64%);transition:opacity .9s;cursor:pointer}#title.off{opacity:0;pointer-events:none}
+#title h1{font-size:min(9.4vw,17vh);line-height:.86;letter-spacing:-.045em;margin:0;font-weight:800;text-shadow:0 4px 50px #000a}
+#title p{font-size:19px;margin:20px 0 30px;color:#fffd;max-width:32em;font-weight:400}
+#go{align-self:flex-start;font:600 18px "Helvetica Neue",Helvetica,Arial,sans-serif;color:#111;background:#ffcf1f;border:0;border-radius:7px;padding:14px 26px;cursor:pointer}#go:hover{background:#ffdc55}#go[disabled]{background:#ffffff30;color:#fff;cursor:default}
+#ctl{display:grid;grid-template-columns:auto 1fr;gap:7px 16px;margin:30px 0 7vh;font-size:14.5px;color:#ffffffe0;max-width:38em}
+#map{position:fixed;inset:0;background:#07080cd9;display:none;align-items:center;justify-content:center;gap:46px}#map.on{display:flex}#map canvas{height:88vh;border-radius:8px;box-shadow:0 8px 60px #000}#map ol{list-style:none;margin:0;padding:0;font-size:16px}#map li{padding:6px 10px;border-radius:6px;cursor:pointer;color:#fffd}#map li:hover{background:#ffffff1f}#map h2{margin:0 0 12px 10px;font-size:26px;letter-spacing:-.02em}
+#msg{position:fixed;left:0;right:0;bottom:12vh;text-align:center;white-space:pre-wrap;pointer-events:none}
+#shut{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none}
+</style>
+</head>
+<body>
+<canvas id="c" tabindex="0"></canvas>
+<div id="hud"><div id="where"></div><div id="clock"></div><div id="dot"></div><div id="act"></div><div id="toast"></div><div id="speed"></div><div id="keys"></div></div>
+<div id="title"><h1>Times<br>Square</h1><p>Seventh Avenue and Broadway, 42nd to 49th Street, at full size. Walk it, drive it, stay as long as you like.</p><button id="go" disabled>Loading</button><div id="ctl"></div></div>
+<div id="map"><canvas id="mapc" width="1000" height="1500"></canvas><div><h2>Go somewhere</h2><ol id="spots"></ol></div></div>
+<div id="shut"></div><div id="msg"></div>
+<script>window.TSQF=/*FILES*/;</script>
+<script src="app.js"></script>
+</body>
+</html>

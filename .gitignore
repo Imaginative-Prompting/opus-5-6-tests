@@ -1,0 +1,18 @@
+.DS_Store
+node_modules/
+__pycache__/
+*.pyc
+venv/
+frames*/
+/*/*/source/out/
+/*/*/source/work/*
+!/*/*/source/work/*.py
+!/*/*/source/work/*.sh
+*.mp4
+*.wav
+*.exr
+*.blend
+*.blend1
+*.dylib
+# 20 MB: times-square/opus-5.6/README.md says where to get it
+/times-square/opus-5.6/source/data/world.js

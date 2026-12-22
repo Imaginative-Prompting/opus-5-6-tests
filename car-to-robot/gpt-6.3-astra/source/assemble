@@ -1,0 +1,13 @@
+#!/bin/zsh
+set -e
+if [[ "$1" != --printed ]]; then
+    python3 src/print.py "$1" "$2"
+fi
+ffmpeg -hide_banner -loglevel error -y -framerate 24 -i "$2/%04d.png" -i render/mix.wav -vf 'scale=1920:1080:flags=lanczos:out_color_matrix=bt709,format=yuv420p' -c:v libx264 -crf 13 -preset medium -threads 12 -color_range tv -colorspace bt709 -color_trc bt709 -color_primaries bt709 -c:a aac -b:a 320k -ar 48000 -movflags +faststart render/print.mp4
+python3 - <<'PY'
+import cv2 as cv
+cap=cv.VideoCapture('render/print.mp4')
+assert cap.isOpened()
+assert (int(cap.get(3)),int(cap.get(4)),int(cap.get(7)))==(1920,1080,264)
+PY
+mv render/print.mp4 out/film.mp4

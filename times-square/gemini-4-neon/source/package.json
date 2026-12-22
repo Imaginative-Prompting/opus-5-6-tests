@@ -1,0 +1,19 @@
+{
+  "name": "times-square",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --format=iife --minify --outfile=app.js",
+    "build:map": "python3 scripts/build_map_data.py",
+    "verify:audio": "node scripts/verify_audio.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "esbuild": "^0.28.2",
+    "three": "^0.188.0"
+  }
+}

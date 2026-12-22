@@ -1,0 +1,6 @@
+p='embrace.py'
+s=open(p).read().replace('clip(-100,-72,1.16,.48)','').replace('1065+590*max(0,-t)+rock*.34','1065+590*max(0,-t)+rock*.34-32*hit').replace('18*hit+rock','23*hit+rock').replace('40+36*hit','40+35*hit').replace('-.1+.86*pulse(f,.57,.18)','-.04+.82*pulse(f,.52,.18)').replace('angle=.14+.58','plant=1267\n            angle=.58').replace('X=plant+69*','X=1040+69*').replace('1028 if not','1040 if not').replace('719,-1.08,940','711,-1.08,900').replace('f*(298+42*d-81*hit)','f*(284+47*d-227*sm(t,-.52,.18))').replace('(166+30*d)*f','(145+35*d-88*sm(t,-.53,.15))*f').replace('298+42*d','289+41*d').replace('38+45*hit','38+64*hit').replace('40+67*hit','40+49*hit').replace('(-61,110-24*squeeze)','(-53,126-24*squeeze)').replace('(57-16*squeeze,65-17*squeeze)','(41-16*squeeze,87-17*squeeze)').replace('(-75+19*squeeze,-2-6*squeeze)','(-49+13*squeeze,5-6*squeeze)').replace('(13,41-10*squeeze)','(10,64-11*squeeze)').replace('16-39*hit','16-28*hit').replace('pi+.41-.99*z','pi+.41-1.22*z').replace('arm(A,E1,W,-.24-.4*lock','arm(A,E1,W,-.24-.6*lock')
+open(p,'w').write(s)
+p='clothes.py'
+s=open(p).read().replace("if shade:P('M-10 -11 L20 -20 L36 -20 L72 -12 L70 22 L-10 13','63283e42')","")
+open(p,'w').write(s)

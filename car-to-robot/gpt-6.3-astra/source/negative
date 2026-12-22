@@ -1,0 +1,7 @@
+#!/bin/zsh
+set -e
+for arg in "$@"
+do
+  EST=2 ./shoot master 100 23 "$arg"
+  cp master/log "master/log_$arg"
+done
