@@ -2,7 +2,7 @@
 
 Opus 5.6, GPT-6.3 Astra and Gemini 4 Neon each got the same five prompts. There was no video generator and no footage: each model wrote code, and the code drew every frame. Times Square runs live in a browser. This is the source each model left when it was done.
 
-**[Watch every film and play all three Times Squares](https://imaginativeprompting.com/tests/opus-5-6/)** · **[The video](https://www.youtube.com/watch?v=Gr2DIC8BBns)**
+**[Watch every film and play all three Times Squares](https://imaginativeprompting.com/tests/opus-5-6/)** · **[The video](https://www.youtube.com/watch?v=4dLJqRE4U9E)**
 
 | Test | Opus 5.6 | GPT-6.3 Astra | Gemini 4 Neon |
 |---|---|---|---|
@@ -33,7 +33,7 @@ Each test has a folder, and in it a folder per model with a short README and `so
 
 - **Left out:** finished films and frames, data a script writes, installed packages, logs, and the models' backup copies of their own files. Each README says what.
 - **Replaced:** our own folder names in a few files, and in one map file who edited it and email addresses. [REPLACED.md](REPLACED.md) lists every one.
-- **Not checked:** we didn't render the films again from these folders. The films on the page came from these sources, on our computer.
+- **Checked, and not checked:** from a copy of this repository we drew one picture each from GPT-6.3 Astra's hug and cat, and opened all three Times Squares. We didn't render the films again from these folders, and didn't test the Blender ones or the `kit/render` below. The films on the page came from these sources, on our computer.
 
 ### Blender and `kit/render`
 
