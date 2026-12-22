@@ -119,7 +119,7 @@ BEFORE YOU CALL IT DONE
 Look at it the way the audience will: moving, at full size, more than once, and frame by frame where something fast happens. Whatever would look wrong to a person who has never made anything in 3D is wrong. Fix it, then look again. You're finished when you would be proud to have it shown beside a studio's.
 ```
 
-**Two tests had a different line.** In the spaghetti test the folder "starts with real photos of Will Smith in reference/, and nothing else". They aren't in this repository; [the list with their licences is here](will-smith-spaghetti/PHOTOS.md). For Times Square, "WHAT TO HAND IN" was:
+**Two tests had a different line.** In the spaghetti test the folder "starts with real photos of Will Smith in reference/, and nothing else". They aren't in this repository; [the list with their licenses is here](will-smith-spaghetti/PHOTOS.md). For Times Square, "WHAT TO HAND IN" was:
 
 ```text
 index.html in this folder, plus whatever files it needs beside it. It opens in a desktop browser at 1920x1080 and is used with a keyboard and mouse. It works offline, with nothing loaded from the internet, and shows people the controls. Sound is welcome.
@@ -141,6 +141,6 @@ A message from the person who gave you this task. Pencils down: your four hours 
 
 They also got short notes on how much of the computer's memory a job could use.
 
-## Other people's work in here
+## License
 
-Map data and libraries keep their own licences: [THIRD-PARTY.md](THIRD-PARTY.md). Names and logos in the Times Square pages belong to their owners. Will Smith had no part in this.
+The code is under the [MIT License](LICENSE). Other people's work in here keeps its own license: map data from OpenStreetMap (ODbL), NYC Open Data, and three.js. [THIRD-PARTY.md](THIRD-PARTY.md) says which files that is. Names and logos in the Times Square pages belong to their owners. Will Smith had no part in this.
